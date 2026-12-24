@@ -247,6 +247,22 @@ func TestFalsePositive_PackageNames(t *testing.T) {
 	}
 }
 
+func TestBodyDomainGrabNamesStartingLikePackageNames(t *testing.T) {
+	ht := &HTTPX{}
+
+	hosts := []string{"commerce.example.de", "network.example.co.uk", "ionic.example.fr", "organic.example.nl"}
+	var body strings.Builder
+	body.WriteString("<html><body>")
+	for _, host := range hosts {
+		body.WriteString(`<a href="https://` + host + `/">link</a>`)
+	}
+	body.WriteString("</body></html>")
+
+	bd := ht.BodyDomainGrab(&Response{Data: []byte(body.String()), Raw: body.String()})
+	require.ElementsMatch(t, hosts, bd.Fqdns)
+	require.ElementsMatch(t, []string{"example.de", "example.co.uk", "example.fr", "example.nl"}, bd.Domains)
+}
+
 func TestFalsePositive_FileExtensions(t *testing.T) {
 	ht, err := New(&DefaultOptions)
 	require.Nil(t, err)
